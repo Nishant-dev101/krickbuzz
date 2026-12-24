@@ -1,0 +1,7 @@
+import 'dotenv/config'
+
+export const config = {
+  mongoUri: process.env.MONGO_URI,
+  port: Number(process.env.PORT || 5000),
+  clientOrigin: process.env.CLIENT_ORIGIN || '*',
+}
