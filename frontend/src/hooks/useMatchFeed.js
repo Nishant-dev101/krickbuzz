@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 const API = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 const WS = import.meta.env.VITE_WS_URL || 'ws://localhost:5000'
 
-export function useMatchFeed() {
+export const useMatchFeed = () => {
   const [balls, setBalls] = useState([])
   const [status, setStatus] = useState('loading')
   const lastSeq = useRef(0)
