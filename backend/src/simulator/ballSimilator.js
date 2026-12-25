@@ -1,14 +1,32 @@
-const BATTERS = ['Rohit', 'Gill', 'Kohli', 'Iyer', 'Pant', 'Hardik', 'Jadeja', 'Axar', 'Kuldeep', 'Bumrah', 'Siraj']
+const BATTERS = [
+  'Rohit',
+  'Gill',
+  'Kohli',
+  'Iyer',
+  'Pant',
+  'Hardik',
+  'Jadeja',
+  'Axar',
+  'Kuldeep',
+  'Bumrah',
+  'Siraj',
+]
 const BOWLERS = ['Starc', 'Cummins', 'Hazlewood', 'Zampa', 'Maxwell']
 
 const OUTCOMES = [
-  { runs: 0, weight: 30 }, { runs: 1, weight: 30 }, { runs: 2, weight: 10 },
-  { runs: 4, weight: 12 }, { runs: 6, weight: 6 }, { wicket: true, weight: 5 },
-  { extraType: 'wide', weight: 4 }, { extraType: 'noball', weight: 3 },
+  { runs: 0, weight: 30 },
+  { runs: 1, weight: 30 },
+  { runs: 2, weight: 10 },
+  { runs: 4, weight: 12 },
+  { runs: 6, weight: 6 },
+  { wicket: true, weight: 5 },
+  { extraType: 'wide', weight: 4 },
+  { extraType: 'noball', weight: 3 },
 ]
+const TOTAL_WEIGHT = OUTCOMES.reduce((sum, outcome) => sum + outcome.weight, 0)
 
-function pick() {
-  let r = Math.random() * OUTCOMES.reduce((sum, outcome) => sum + outcome.weight, 0)
+const pick = () => {
+  let r = Math.random() * TOTAL_WEIGHT
   for (const outcome of OUTCOMES) {
     r -= outcome.weight
     if (r < 0) return outcome
@@ -16,11 +34,11 @@ function pick() {
   return OUTCOMES[0]
 }
 
-export function createState() {
+export const createState = () => {
   return { seq: 0, cycle: 1, innings: 1, over: 0, legalInOver: 0, wickets: 0 }
 }
 
-function buildBall(state) {
+const buildBall = (state) => {
   const outcome = pick()
   const isExtra = Boolean(outcome.extraType)
   return {
@@ -40,7 +58,7 @@ function buildBall(state) {
   }
 }
 
-export function advance(state, ball) {
+export const advance = (state, ball) => {
   state.seq = ball.seq
   if (ball.legal) state.legalInOver++
   if (ball.wicket) state.wickets++
@@ -61,13 +79,13 @@ export function advance(state, ball) {
   }
 }
 
-export function simulator(state) {
+export const simulator = (state) => {
   const ball = buildBall(state)
   advance(state, ball)
   return ball
 }
 
-export function stateFromBalls(balls) {
+export const stateFromBalls = (balls) => {
   const state = createState()
   state.cycle = balls.length ? balls[0].cycle : 1
   for (const ball of balls) advance(state, ball)

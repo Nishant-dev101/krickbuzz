@@ -17,7 +17,7 @@ const ballSchema = new mongoose.Schema(
     legal: { type: Boolean, default: true },
     commentary: { type: String, default: null },
   },
-  { timestamps: true }
+  { timestamps: true },
 )
 
 ballSchema.index({ matchId: 1, seq: 1 }, { unique: true })

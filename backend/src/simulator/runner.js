@@ -3,23 +3,42 @@ import { broadcast } from '../realtime/hub.js'
 import { simulator, stateFromBalls } from './ballSimilator.js'
 
 let state
+let stateLoad
 
-export async function produceBall() {
-  if (!state) throw new Error('Simulator not initialized')
+const loadState = async () => {
+  if (!stateLoad) {
+    stateLoad = (async () => {
+      const last = await Ball.findOne({ matchId: 'demo' })
+        .sort({ seq: -1 })
+        .lean()
+      const balls = last
+        ? await Ball.find({ matchId: 'demo', cycle: last.cycle })
+            .sort({ seq: 1 })
+            .lean()
+        : []
+      state = stateFromBalls(balls)
+      state.seq = last ? last.seq : 0
+    })()
+  }
+
+  try {
+    await stateLoad
+  } catch (err) {
+    stateLoad = null
+    throw err
+  }
+}
+
+export const produceBall = async () => {
+  await loadState()
   const ball = simulator(state)
   const saved = await Ball.create(ball)
   broadcast({ type: 'ball', ...saved.toObject() })
   return saved
 }
 
-export async function startSimulator() {
-  const last = await Ball.findOne({ matchId: 'demo' }).sort({ seq: -1 }).lean()
-  const balls = last
-    ? await Ball.find({ matchId: 'demo', cycle: last.cycle }).sort({ seq: 1 }).lean()
-    : []
-  state = stateFromBalls(balls)
-  state.seq = last ? last.seq : 0
-  console.log('simulator resumed at seq', state.seq)
+export const startSimulator = async () => {
+  await loadState()
 
   const tick = async () => {
     try {
@@ -32,6 +51,6 @@ export async function startSimulator() {
   tick()
 }
 
-export function getState() {
+export const getState = () => {
   return state
 }

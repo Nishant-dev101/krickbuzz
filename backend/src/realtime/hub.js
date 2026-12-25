@@ -3,7 +3,7 @@ import { Ball } from '../models/Ball.js'
 
 let wss
 
-export function attachHub(server) {
+export const attachHub = (server) => {
   wss = new WebSocketServer({ server, path: '/ws' })
 
   wss.on('connection', async (ws, req) => {
@@ -17,7 +17,10 @@ export function attachHub(server) {
 
     if (!ws.live) {
       try {
-        const missed = await Ball.find({ matchId, seq: { $gt: Number(sinceParam) || 0 } })
+        const missed = await Ball.find({
+          matchId,
+          seq: { $gt: Number(sinceParam) || 0 },
+        })
           .sort({ seq: 1 })
           .limit(1000)
           .lean()
@@ -27,7 +30,8 @@ export function attachHub(server) {
           last = ball.seq
         }
         for (const ball of ws.buffer) {
-          if (ball.seq > last) ws.send(JSON.stringify({ type: 'ball', ...ball }))
+          if (ball.seq > last)
+            ws.send(JSON.stringify({ type: 'ball', ...ball }))
         }
         ws.buffer = []
         ws.live = true
@@ -41,7 +45,7 @@ export function attachHub(server) {
   return wss
 }
 
-export function broadcast(messageObject) {
+export const broadcast = (messageObject) => {
   if (!wss) return
   const msg = JSON.stringify(messageObject)
   wss.clients.forEach((ws) => {
@@ -51,6 +55,6 @@ export function broadcast(messageObject) {
   })
 }
 
-export function getClientCount() {
+export const getClientCount = () => {
   return wss ? wss.clients.size : 0
 }

@@ -21,18 +21,34 @@ describe('buildScorecard', () => {
   })
 
   it('counts wides as runs without a legal ball', () => {
-    const result = buildScorecard([ball({ runs: 0, extras: 1, extraType: 'wide', legal: false })])
-    expect(result.innings[0]).toMatchObject({ runs: 1, legalBalls: 0, overs: '0.0', extras: 1 })
+    const result = buildScorecard([
+      ball({ runs: 0, extras: 1, extraType: 'wide', legal: false }),
+    ])
+    expect(result.innings[0]).toMatchObject({
+      runs: 1,
+      legalBalls: 0,
+      overs: '0.0',
+      extras: 1,
+    })
   })
 
   it('counts no-balls as runs without a legal ball', () => {
-    const result = buildScorecard([ball({ runs: 1, extras: 1, extraType: 'noball', legal: false })])
-    expect(result.innings[0]).toMatchObject({ runs: 2, legalBalls: 0, overs: '0.0', extras: 1 })
+    const result = buildScorecard([
+      ball({ runs: 1, extras: 1, extraType: 'noball', legal: false }),
+    ])
+    expect(result.innings[0]).toMatchObject({
+      runs: 2,
+      legalBalls: 0,
+      overs: '0.0',
+      extras: 1,
+    })
   })
 
   it('displays six and eight legal balls as overs', () => {
     const six = Array.from({ length: 6 }, () => ball())
-    const eight = Array.from({ length: 8 }, (_, index) => ball({ ball: index + 1 }))
+    const eight = Array.from({ length: 8 }, (_, index) =>
+      ball({ ball: index + 1 }),
+    )
     expect(buildScorecard(six).innings[0].overs).toBe('1.0')
     expect(buildScorecard(eight).innings[0].overs).toBe('1.2')
   })
