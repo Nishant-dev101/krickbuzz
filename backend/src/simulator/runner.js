@@ -1,5 +1,7 @@
 import { Ball } from '../models/Ball.js'
 import { broadcast } from '../realtime/hub.js'
+import { getLeaderboard, scoreOver } from '../services/predictionScoring.js'
+import { queueCommentary } from '../services/commentary.js'
 import { simulator, stateFromBalls } from './ballSimilator.js'
 
 let state
@@ -34,6 +36,19 @@ export const produceBall = async () => {
   const ball = simulator(state)
   const saved = await Ball.create(ball)
   broadcast({ type: 'ball', ...saved.toObject() })
+  queueCommentary(saved)
+
+  const overComplete = ball.legal && ball.ball === 6
+  const inningsEnded =
+    state.innings !== ball.innings || state.cycle !== ball.cycle
+  if (overComplete || inningsEnded) {
+    await scoreOver(ball.matchId, ball.cycle, ball.innings, ball.over)
+    broadcast({
+      type: 'leaderboard',
+      leaderboard: await getLeaderboard(ball.matchId),
+    })
+  }
+
   return saved
 }
 
@@ -51,6 +66,7 @@ export const startSimulator = async () => {
   tick()
 }
 
-export const getState = () => {
+export const getState = async () => {
+  await loadState()
   return state
 }

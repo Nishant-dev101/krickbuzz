@@ -32,17 +32,18 @@ const Scoreboard = ({ balls, lastBallSeq }) => {
 
   if (error)
     return (
-      <section
-        className="mt-4 rounded-xl border border-gray-200 bg-white p-4"
-        role="alert"
-      >
-        <p>{error}</p>
+      <section className="border-l-4 border-wicket bg-white p-5" role="alert">
+        <h2 className="font-semibold">Score unavailable</h2>
+        <p className="mt-1 text-sm text-muted">{error}</p>
       </section>
     )
   if (!scorecard || !scorecard.innings.length) {
     return (
-      <section className="mt-4 rounded-xl border border-gray-200 bg-white p-4">
-        <p>No scorecard yet.</p>
+      <section className="border-l-4 border-score-lime bg-boundary p-6 text-white">
+        <p className="text-sm text-white/75">Demo T20</p>
+        <h2 className="mt-2 font-display text-3xl font-semibold">
+          Waiting for the first ball
+        </h2>
       </section>
     )
   }
@@ -61,34 +62,45 @@ const Scoreboard = ({ balls, lastBallSeq }) => {
 
   return (
     <section
-      className="mt-4 rounded-xl border border-gray-200 bg-white p-4"
+      className="relative overflow-hidden border-l-4 border-score-lime bg-boundary px-5 py-6 text-white sm:px-8 sm:py-7"
       aria-label="Current score"
       aria-live="polite"
     >
-      <p className="text-sm font-semibold uppercase tracking-wide text-gray-500">
-        Innings {current.innings}
-      </p>
-      <div className="flex items-baseline gap-3">
-        <strong className="text-4xl font-bold">
-          {current.runs}/{current.wickets}
-        </strong>
-        <span className="text-gray-600">{current.overs} overs</span>
+      <div className="grid gap-6 sm:grid-cols-[1fr_auto] sm:items-end">
+        <div>
+          <p className="text-sm text-white/70">
+            Demo T20 · Cycle {scorecard.cycle}
+          </p>
+          <h2 className="mt-3 font-display text-5xl font-bold leading-none tracking-tight sm:text-7xl">
+            {current.runs}
+            <span className="mx-2 text-score-lime/70">/</span>
+            {current.wickets}
+          </h2>
+          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-white/80">
+            <span>Innings {current.innings}</span>
+            <span>Overs {current.overs}</span>
+            <span>Run rate {current.runRate}</span>
+          </div>
+        </div>
+        <dl className="grid grid-cols-2 gap-5 border-t border-white/20 pt-4 sm:min-w-64 sm:grid-cols-1 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+          <div>
+            <dt className="text-xs text-white/65">Batting</dt>
+            <dd className="mt-1 font-semibold">
+              {latestBatter
+                ? `${latestBatter.name}  ${latestBatter.runs} (${latestBatter.balls})`
+                : 'No batter'}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs text-white/65">Bowling</dt>
+            <dd className="mt-1 font-semibold">
+              {latestBowler
+                ? `${latestBowler.name}  ${latestBowler.wickets}/${latestBowler.runs}`
+                : 'No bowler'}
+            </dd>
+          </div>
+        </dl>
       </div>
-      <p className="mt-2 text-gray-600">Run rate {current.runRate}</p>
-      <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2">
-        <dt className="font-semibold">Batting</dt>
-        <dd>
-          {latestBatter
-            ? `${latestBatter.name} ${latestBatter.runs} (${latestBatter.balls})`
-            : 'No batter'}
-        </dd>
-        <dt className="font-semibold">Bowling</dt>
-        <dd>
-          {latestBowler
-            ? `${latestBowler.name} ${latestBowler.wickets}/${latestBowler.runs}`
-            : 'No bowler'}
-        </dd>
-      </dl>
     </section>
   )
 }

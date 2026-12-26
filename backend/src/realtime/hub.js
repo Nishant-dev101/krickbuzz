@@ -29,9 +29,15 @@ export const attachHub = (server) => {
           ws.send(JSON.stringify({ type: 'ball', ...ball }))
           last = ball.seq
         }
-        for (const ball of ws.buffer) {
-          if (ball.seq > last)
-            ws.send(JSON.stringify({ type: 'ball', ...ball }))
+        for (const message of ws.buffer) {
+          if (message.type !== 'ball') {
+            ws.send(JSON.stringify(message))
+            continue
+          }
+          if (message.seq > last) {
+            ws.send(JSON.stringify(message))
+            last = message.seq
+          }
         }
         ws.buffer = []
         ws.live = true

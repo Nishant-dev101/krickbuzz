@@ -6,6 +6,8 @@ const WS = import.meta.env.VITE_WS_URL || 'ws://localhost:5000'
 export const useMatchFeed = () => {
   const [balls, setBalls] = useState([])
   const [status, setStatus] = useState('loading')
+  const [leaderboard, setLeaderboard] = useState(null)
+  const [chats, setChats] = useState([])
   const lastSeq = useRef(0)
 
   useEffect(() => {
@@ -31,6 +33,17 @@ export const useMatchFeed = () => {
       ws.onmessage = (message) => {
         const data = JSON.parse(message.data)
         if (data.type === 'ball') addBall(data)
+        if (data.type === 'leaderboard') setLeaderboard(data.leaderboard)
+        if (data.type === 'chat') {
+          setChats((previous) => [...previous.slice(-49), data])
+        }
+        if (data.type === 'commentary') {
+          setBalls((previous) =>
+            previous.map((ball) =>
+              ball.seq === data.seq ? { ...ball, commentary: data.text } : ball,
+            ),
+          )
+        }
       }
 
       ws.onclose = () => {
@@ -67,5 +80,5 @@ export const useMatchFeed = () => {
     }
   }, [])
 
-  return { balls, status }
+  return { balls, status, leaderboard, chats }
 }

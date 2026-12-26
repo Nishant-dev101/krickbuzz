@@ -31,16 +31,23 @@ const AuthForm = () => {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-5 grid gap-3 rounded-xl border border-gray-200 bg-white p-4 sm:grid-cols-2"
+      className="grid gap-3 border-t-2 border-boundary bg-white px-5 py-5 sm:grid-cols-2"
     >
-      <h2 className="text-lg font-semibold sm:col-span-2">
-        {isSignup ? 'Create an account' : 'Sign in'}
-      </h2>
+      <div className="sm:col-span-2">
+        <h2 className="font-display text-2xl font-semibold">
+          {isSignup ? 'Join the crowd' : 'Welcome back'}
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          {isSignup
+            ? 'Create an account to predict the next over.'
+            : 'Sign in to make your over prediction.'}
+        </p>
+      </div>
       {isSignup && (
-        <label className="grid gap-1 text-sm sm:col-span-2">
+        <label className="grid gap-1.5 text-sm sm:col-span-2">
           Name
           <input
-            className="rounded border border-gray-300 px-3 py-2"
+            className="w-full border border-line bg-paper px-3 py-2.5"
             value={name}
             onChange={(event) => setName(event.target.value)}
             autoComplete="name"
@@ -49,10 +56,10 @@ const AuthForm = () => {
           />
         </label>
       )}
-      <label className="grid gap-1 text-sm">
+      <label className="grid gap-1.5 text-sm">
         Email
         <input
-          className="rounded border border-gray-300 px-3 py-2"
+          className="w-full border border-line bg-paper px-3 py-2.5"
           type="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
@@ -60,10 +67,10 @@ const AuthForm = () => {
           required
         />
       </label>
-      <label className="grid gap-1 text-sm">
+      <label className="grid gap-1.5 text-sm">
         Password
         <input
-          className="rounded border border-gray-300 px-3 py-2"
+          className="w-full border border-line bg-paper px-3 py-2.5"
           type="password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
@@ -79,14 +86,14 @@ const AuthForm = () => {
       )}
       <div className="flex items-center gap-3 sm:col-span-2">
         <button
-          className="rounded bg-violet-700 px-4 py-2 font-medium text-white disabled:opacity-60"
+          className="bg-boundary px-4 py-2.5 font-semibold text-white hover:bg-boundary-deep disabled:opacity-60"
           type="submit"
           disabled={loading}
         >
           {submitLabel}
         </button>
         <button
-          className="text-sm text-violet-800 underline"
+          className="text-sm font-medium text-boundary underline underline-offset-4"
           type="button"
           onClick={() => {
             setIsSignup(!isSignup)
