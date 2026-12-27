@@ -4,8 +4,10 @@ import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const answerQuestion = vi.hoisted(() => vi.fn())
+const moderate = vi.hoisted(() => vi.fn())
 
 vi.mock('../src/services/ask.js', () => ({ answerQuestion }))
+vi.mock('../src/services/moderation.js', () => ({ moderate }))
 
 process.env.JWT_SECRET = 'contract-test-secret'
 delete process.env.GEMINI_API_KEY
@@ -67,6 +69,7 @@ describe('API contracts', () => {
       Message.deleteMany({}),
     ])
     answerQuestion.mockResolvedValue('The current score is 0/0.')
+    moderate.mockResolvedValue({ allowed: true, reason: null })
   })
 
   afterAll(async () => {
@@ -230,6 +233,7 @@ describe('API contracts', () => {
     const unauthorized = await request(app)
       .post('/api/matches/demo/chat')
       .send({ text: 'Hello fans' })
+    moderate.mockResolvedValueOnce({ allowed: false, reason: 'llm' })
     const blocked = await request(app)
       .post('/api/matches/demo/chat')
       .set(withToken(token))

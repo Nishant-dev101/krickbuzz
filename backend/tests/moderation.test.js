@@ -20,6 +20,14 @@ describe('moderate', () => {
     expect(generateText).not.toHaveBeenCalled()
   })
 
+  it('blocks profanity inflections used in an exclamation', async () => {
+    await expect(moderate('That was fucking hell')).resolves.toEqual({
+      allowed: false,
+      reason: 'blocklist',
+    })
+    expect(generateText).not.toHaveBeenCalled()
+  })
+
   it('uses the LLM decision with a three-second timeout', async () => {
     vi.mocked(generateText).mockResolvedValue('BLOCK')
 
@@ -31,6 +39,9 @@ describe('moderate', () => {
       timeoutMs: 3000,
       maxOutputTokens: 5,
     })
+    expect(generateText.mock.calls[0][0]).toContain(
+      'BLOCK messages containing profanity or vulgar language',
+    )
   })
 
   it('allows messages approved by the LLM', async () => {
@@ -42,15 +53,17 @@ describe('moderate', () => {
     })
   })
 
-  it('allows messages when the LLM fails or returns an invalid response', async () => {
+  it('fails closed when the LLM fails or returns an invalid response', async () => {
     vi.mocked(generateText).mockRejectedValueOnce(new Error('timeout'))
-    await expect(moderate('Good over')).resolves.toMatchObject({
-      allowed: true,
+    await expect(moderate('Good over')).resolves.toEqual({
+      allowed: false,
+      reason: 'moderation-unavailable',
     })
 
     vi.mocked(generateText).mockResolvedValueOnce('Maybe')
-    await expect(moderate('Great shot')).resolves.toMatchObject({
-      allowed: true,
+    await expect(moderate('Great shot')).resolves.toEqual({
+      allowed: false,
+      reason: 'invalid-response',
     })
   })
 })
