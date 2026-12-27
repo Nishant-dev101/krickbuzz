@@ -75,6 +75,35 @@ describe('answerQuestion', () => {
     ).resolves.toBe("I don't have data for that player in this match loop.")
   })
 
+  it('answers bowler wicket questions from match data', async () => {
+    vi.mocked(mocks.generateText).mockResolvedValue(
+      '{"intent":"bowler_wickets","player":"sTaRc"}',
+    )
+
+    await expect(
+      answerQuestion('How many wickets has Starc taken?'),
+    ).resolves.toBe(
+      'In the current match loop, Starc has taken 1 wicket.',
+    )
+
+    vi.mocked(mocks.generateText).mockResolvedValue(
+      '{"intent":"bowler_wickets","player":"Unknown Bowler"}',
+    )
+    await expect(
+      answerQuestion('How many wickets has Unknown Bowler taken?'),
+    ).resolves.toBe("I don't have data for that player in this match loop.")
+  })
+
+  it('falls back to bowler wicket keyword matching', async () => {
+    vi.mocked(mocks.generateText).mockRejectedValue(new Error('unavailable'))
+
+    await expect(
+      answerQuestion('How many wickets has Starc taken?'),
+    ).resolves.toBe(
+      'In the current match loop, Starc has taken 1 wicket.',
+    )
+  })
+
   it('uses scorecard values when Gemini classification fails', async () => {
     vi.mocked(mocks.generateText).mockRejectedValue(new Error('unavailable'))
 

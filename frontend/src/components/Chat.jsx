@@ -18,6 +18,7 @@ const Chat = ({ liveMessages }) => {
   const [text, setText] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [loadingHistory, setLoadingHistory] = useState(true)
   const listRef = useRef(null)
   const messages = mergeMessages(history, liveMessages, sentMessages)
 
@@ -31,6 +32,9 @@ const Chat = ({ liveMessages }) => {
       })
       .catch((err) => {
         if (!cancelled) setError(err.message)
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingHistory(false)
       })
 
     return () => {
@@ -77,6 +81,16 @@ const Chat = ({ liveMessages }) => {
         aria-live="polite"
         aria-relevant="additions text"
       >
+        {loadingHistory && (
+          <li className="text-sm text-muted" role="status">
+            Loading chat…
+          </li>
+        )}
+        {!loadingHistory && !error && messages.length === 0 && (
+          <li className="text-sm text-muted">
+            No messages yet. Start the conversation.
+          </li>
+        )}
         {messages.map((message) => (
           <li className="text-sm" key={message.id}>
             <strong>{message.name}</strong>
@@ -94,11 +108,13 @@ const Chat = ({ liveMessages }) => {
         <input
           className="min-w-0 flex-1 border border-line bg-paper px-3 py-2.5 text-sm"
           id="chat-message"
+          name="message"
           maxLength={300}
+          autoComplete="off"
           value={text}
           onChange={(event) => setText(event.target.value)}
           disabled={!token || loading}
-          placeholder="Say something about the match"
+          placeholder="e.g. Great over…"
         />
         <button
           className="bg-boundary px-3 py-2.5 text-sm font-semibold text-white hover:bg-boundary-deep disabled:cursor-not-allowed disabled:opacity-50"

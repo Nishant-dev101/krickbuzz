@@ -5,6 +5,7 @@ import { generateText } from './llm.js'
 const intents = new Set([
   'top_scorer',
   'top_wicket_taker',
+  'bowler_wickets',
   'batter_runs',
   'current_score',
   'run_rate',
@@ -12,7 +13,7 @@ const intents = new Set([
   'unsupported',
 ])
 const noAnswer =
-  "I can only answer from this match's recorded balls: top scorer, top wicket-taker, a batter's runs, current score, run rate and most sixes."
+  "I can only answer from this match's recorded balls: top scorer, top wicket-taker, a bowler's wickets, a batter's runs, current score, run rate and most sixes."
 const noPlayerData = "I don't have data for that player in this match loop."
 
 const parseIntent = (response) => {
@@ -32,7 +33,7 @@ const parseIntent = (response) => {
 }
 
 const classifyQuestion = async (question) => {
-  const prompt = `Classify the question as top_scorer, top_wicket_taker, batter_runs, current_score, run_rate, most_sixes, or unsupported. Return only JSON like {"intent":"top_scorer","player":null}. For batter_runs, set player to the name mentioned in the question; otherwise set it to null. Never answer the question or provide statistics or numbers.\nQuestion: ${JSON.stringify(question)}`
+  const prompt = `Classify the question as top_scorer, top_wicket_taker, bowler_wickets, batter_runs, current_score, run_rate, most_sixes, or unsupported. Return only JSON like {"intent":"top_scorer","player":null}. For batter_runs or bowler_wickets, set player to the name mentioned in the question; otherwise set it to null. Never answer the question or provide statistics or numbers.\nQuestion: ${JSON.stringify(question)}`
 
   try {
     return parseIntent(await generateText(prompt))
@@ -41,7 +42,7 @@ const classifyQuestion = async (question) => {
   }
 }
 
-const fallbackIntent = (question, batters) => {
+const fallbackIntent = (question, batters, bowlers = []) => {
   const lower = question.toLowerCase()
   const normalizedQuestion = ` ${lower.replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `
   if (
@@ -62,6 +63,24 @@ const fallbackIntent = (question, batters) => {
   }
   if (/\brun[\s-]?rate\b/.test(lower)) {
     return { intent: 'run_rate', player: null }
+  }
+  if (/\bwickets?\b/.test(lower)) {
+    const bowler = bowlers.find(({ _id }) => {
+      if (typeof _id !== 'string') return false
+      const name = ` ${_id.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `
+      return normalizedQuestion.includes(name)
+    })
+    const unknownPlayer =
+      question.match(
+        /\bhow many wickets (?:has|does|did)\s+(.+?)\s+(?:take|taken)\b/i,
+      )?.[1] ||
+      question.match(/\bwickets (?:by|for)\s+(.+?)(?:[?!.,]|$)/i)?.[1] ||
+      question.match(
+        /\bwickets?\s+(?:taken|taken by|took)\s+(?:by\s+)?(.+?)(?:[?!.,]|$)/i,
+      )?.[1] ||
+      question.match(/\bwhat did\s+(.+?)\s+(?:take|scored)\b/i)?.[1]
+    const player = bowler?._id || unknownPlayer?.trim()
+    if (player) return { intent: 'bowler_wickets', player }
   }
 
   if (/\b(runs?|score|scored)\b/.test(lower)) {
@@ -160,6 +179,14 @@ const answerFromStats = async (intent, stats, matchId, cycle) => {
     return `In the current match loop, ${batter._id} has scored ${batter.runs} ${batter.runs === 1 ? 'run' : 'runs'}.`
   }
 
+  if (intent.intent === 'bowler_wickets') {
+    const bowler = bowlers.find(
+      ({ _id }) => _id.toLowerCase() === intent.player?.toLowerCase(),
+    )
+    if (!bowler) return noPlayerData
+    return `In the current match loop, ${bowler._id} has taken ${bowler.wickets} ${bowler.wickets === 1 ? 'wicket' : 'wickets'}.`
+  }
+
   if (intent.intent === 'current_score' || intent.intent === 'run_rate') {
     const balls = await Ball.find({ matchId, cycle }).sort({ seq: 1 }).lean()
     const currentInnings = buildScorecard(balls).innings.at(-1)
@@ -185,7 +212,9 @@ export const answerQuestion = async (question, matchId = 'demo') => {
   }
 
   const stats = await getCycleStats(matchId, cycle)
-  const intent = classification || fallbackIntent(question, stats.batters)
+  const intent =
+    classification ||
+    fallbackIntent(question, stats.batters, stats.bowlers)
   if (intent.intent === 'unsupported') return noAnswer
 
   return answerFromStats(intent, stats, matchId, cycle)

@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
-const Scoreboard = ({ balls, lastBallSeq }) => {
+const Scoreboard = ({ scoreRefreshKey }) => {
   const [scorecard, setScorecard] = useState(null)
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let cancelled = false
@@ -15,20 +16,29 @@ const Scoreboard = ({ balls, lastBallSeq }) => {
       try {
         const response = await fetch(`${API}/api/matches/demo/scorecard`)
         const data = await response.json()
+        if (
+          response.status === 404 &&
+          data.error === 'No balls found'
+        ) {
+          if (!cancelled) setScorecard({ innings: [] })
+          return
+        }
         if (!response.ok)
           throw new Error(data.error || 'Failed to load scorecard')
         if (!cancelled) setScorecard(data)
       } catch (err) {
         if (!cancelled) setError(err.message)
+      } finally {
+        if (!cancelled) setLoading(false)
       }
     }
 
-    timer = setTimeout(load, lastBallSeq ? 300 : 0)
+    timer = setTimeout(load, scoreRefreshKey === 'waiting' ? 0 : 150)
     return () => {
       cancelled = true
       clearTimeout(timer)
     }
-  }, [lastBallSeq])
+  }, [scoreRefreshKey])
 
   if (error)
     return (
@@ -37,10 +47,23 @@ const Scoreboard = ({ balls, lastBallSeq }) => {
         <p className="mt-1 text-sm text-muted">{error}</p>
       </section>
     )
+  if (loading && !scorecard) {
+    return (
+      <section
+        className="border-l-4 border-score-lime bg-boundary p-6 text-white"
+        aria-live="polite"
+      >
+        <p className="text-sm text-white/75">India vs Australia · T20</p>
+        <h2 className="mt-2 font-display text-2xl font-semibold">
+          Loading score...
+        </h2>
+      </section>
+    )
+  }
   if (!scorecard || !scorecard.innings.length) {
     return (
       <section className="border-l-4 border-score-lime bg-boundary p-6 text-white">
-        <p className="text-sm text-white/75">Demo T20</p>
+        <p className="text-sm text-white/75">India vs Australia · T20</p>
         <h2 className="mt-2 font-display text-3xl font-semibold">
           Waiting for the first ball
         </h2>
@@ -49,10 +72,7 @@ const Scoreboard = ({ balls, lastBallSeq }) => {
   }
 
   const current = scorecard.innings.at(-1)
-  const latestBall = balls.find(
-    (ball) =>
-      ball.cycle === scorecard.cycle && ball.innings === current.innings,
-  )
+  const latestBall = scorecard.latestBall
   const latestBatter = current.batters.find(
     (batter) => batter.name === latestBall?.batter,
   )
@@ -69,12 +89,16 @@ const Scoreboard = ({ balls, lastBallSeq }) => {
       <div className="grid gap-6 sm:grid-cols-[1fr_auto] sm:items-end">
         <div>
           <p className="text-sm text-white/70">
-            Demo T20 · Cycle {scorecard.cycle}
+            India vs Australia · T20 · Cycle {scorecard.cycle}
           </p>
-          <h2 className="mt-3 font-display text-5xl font-bold leading-none tracking-tight sm:text-7xl">
-            {current.runs}
-            <span className="mx-2 text-score-lime/70">/</span>
-            {current.wickets}
+          <h2
+            className="mt-3 font-display text-5xl font-bold leading-none tracking-tight sm:text-7xl"
+          >
+            <span>
+              {current.runs}
+              <span className="mx-2 text-score-lime/70">/</span>
+              {current.wickets}
+            </span>
           </h2>
           <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-white/80">
             <span>Innings {current.innings}</span>

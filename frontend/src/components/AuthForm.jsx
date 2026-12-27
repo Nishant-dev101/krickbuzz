@@ -10,7 +10,7 @@ const AuthForm = () => {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   let submitLabel = isSignup ? 'Sign up' : 'Sign in'
-  if (loading) submitLabel = 'Please wait...'
+  if (loading) submitLabel = 'Please wait…'
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -48,6 +48,7 @@ const AuthForm = () => {
           Name
           <input
             className="w-full border border-line bg-paper px-3 py-2.5"
+            name="name"
             value={name}
             onChange={(event) => setName(event.target.value)}
             autoComplete="name"
@@ -60,6 +61,7 @@ const AuthForm = () => {
         Email
         <input
           className="w-full border border-line bg-paper px-3 py-2.5"
+          name="email"
           type="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
@@ -71,6 +73,7 @@ const AuthForm = () => {
         Password
         <input
           className="w-full border border-line bg-paper px-3 py-2.5"
+          name="password"
           type="password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
@@ -85,6 +88,11 @@ const AuthForm = () => {
         </p>
       )}
       <div className="flex items-center gap-3 sm:col-span-2">
+        {loading && (
+          <span className="sr-only" role="status">
+            Please wait…
+          </span>
+        )}
         <button
           className="bg-boundary px-4 py-2.5 font-semibold text-white hover:bg-boundary-deep disabled:opacity-60"
           type="submit"

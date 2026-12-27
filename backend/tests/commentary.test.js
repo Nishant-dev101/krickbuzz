@@ -40,7 +40,7 @@ describe('queueCommentary', () => {
     vi.mocked(mocks.generateGroqText).mockReset()
   })
 
-  it('serializes generation and falls back for invalid or overloaded work', async () => {
+  it('serializes generation and uses templates for rate-limited work', async () => {
     let releaseFirst
     let active = 0
     let maxActive = 0
@@ -68,12 +68,12 @@ describe('queueCommentary', () => {
     releaseFirst()
     await vi.waitFor(() => expect(Ball.updateOne).toHaveBeenCalledTimes(5))
 
-    expect(mocks.generateGroqText).toHaveBeenCalledTimes(4)
+    expect(mocks.generateGroqText).toHaveBeenCalledTimes(1)
     expect(maxActive).toBe(1)
     expect(Ball.updateOne.mock.calls[0][1].$set.commentary).toBe(
       'Four! Gill finds the boundary off Starc.',
     )
-    expect(broadcast).toHaveBeenCalledWith({
+    expect(broadcast).toHaveBeenCalledWith('demo', {
       type: 'commentary',
       seq: 5,
       text: 'Four! Gill finds the boundary off Starc.',

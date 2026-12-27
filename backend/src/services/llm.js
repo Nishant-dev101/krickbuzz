@@ -23,7 +23,7 @@ export const generateText = async (
   { timeoutMs = 4000, maxOutputTokens = 128 } = {},
 ) => {
   const apiKey = process.env.GEMINI_API_KEY
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash'
+  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
   if (!apiKey) throw new Error('GEMINI_API_KEY is required')
 
   const data = await requestJson(

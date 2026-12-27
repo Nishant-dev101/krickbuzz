@@ -49,7 +49,7 @@ describe('generateText', () => {
     expect(JSON.parse(options.body).model).toBe('groq-test')
     expect(JSON.parse(options.body)).toMatchObject({
       reasoning_effort: 'low',
-      reasoning_format: 'hidden',
+      include_reasoning: false,
       max_completion_tokens: 256,
     })
   })

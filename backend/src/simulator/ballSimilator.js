@@ -1,3 +1,5 @@
+import { config } from '../config.js'
+
 const BATTERS = [
   'Rohit',
   'Gill',
@@ -67,7 +69,12 @@ export const advance = (state, ball) => {
     state.legalInOver = 0
   }
 
-  if (state.wickets === 10 || state.over === 20) {
+  if (
+    state.wickets === 10 ||
+    state.over === (Number.isInteger(config.inningsOvers) && config.inningsOvers > 0
+      ? config.inningsOvers
+      : 20)
+  ) {
     state.over = 0
     state.legalInOver = 0
     state.wickets = 0

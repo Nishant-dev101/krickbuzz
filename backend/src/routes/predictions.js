@@ -4,9 +4,14 @@ import { Prediction } from '../models/Prediction.js'
 import { requireAuth } from '../middleware/auth.js'
 import { getState } from '../simulator/runner.js'
 import { getLeaderboard } from '../services/predictionScoring.js'
+import { config } from '../config.js'
 
 export const predictionsRouter = Router()
 const validBuckets = ['0-5', '6-10', '11+']
+const inningsOvers =
+  Number.isInteger(config.inningsOvers) && config.inningsOvers > 0
+    ? config.inningsOvers
+    : 20
 
 predictionsRouter.get('/api/matches/:id/predictions/next', async (req, res) => {
   if (req.params.id !== 'demo') {
@@ -27,7 +32,7 @@ predictionsRouter.get('/api/matches/:id/predictions/next', async (req, res) => {
     })
   }
 
-  if (state.over < 19) {
+  if (state.over < inningsOvers - 1) {
     return res.json({
       target: {
         cycle: state.cycle,
@@ -55,7 +60,7 @@ predictionsRouter.post(
       ![1, 2].includes(innings) ||
       !Number.isInteger(over) ||
       over < 0 ||
-      over > 19 ||
+      over >= inningsOvers ||
       !validBuckets.includes(bucket)
     ) {
       return res.status(400).json({ error: 'Invalid prediction' })
@@ -136,7 +141,7 @@ predictionsRouter.get(
       ![1, 2].includes(parsedInnings) ||
       !Number.isInteger(parsedOver) ||
       parsedOver < 0 ||
-      parsedOver > 19
+      parsedOver >= inningsOvers
     ) {
       return res.status(400).json({ error: 'Invalid prediction lookup' })
     }

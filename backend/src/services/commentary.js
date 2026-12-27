@@ -94,7 +94,7 @@ const saveCommentary = async (ball, text) => {
     { $set: { commentary: text } },
   )
   if (result.matchedCount) {
-    broadcast({ type: 'commentary', seq: ball.seq, text })
+    broadcast(ball.matchId, { type: 'commentary', seq: ball.seq, text })
   }
 }
 

@@ -69,7 +69,7 @@ chatRouter.post(
       })
       const chatMessage = toChatMessage(message)
 
-      broadcast({ type: 'chat', ...chatMessage })
+      broadcast(req.params.id, { type: 'chat', ...chatMessage })
       res.status(201).json({ message: chatMessage })
     } catch (error) {
       next(error)

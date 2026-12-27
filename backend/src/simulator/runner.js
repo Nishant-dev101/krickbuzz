@@ -2,6 +2,7 @@ import { Ball } from '../models/Ball.js'
 import { broadcast } from '../realtime/hub.js'
 import { getLeaderboard, scoreOver } from '../services/predictionScoring.js'
 import { queueCommentary } from '../services/commentary.js'
+import { createInningsSummary } from '../services/inningsSummary.js'
 import { simulator, stateFromBalls } from './ballSimilator.js'
 
 let state
@@ -33,17 +34,34 @@ const loadState = async () => {
 
 export const produceBall = async () => {
   await loadState()
+  const previousPosition = {
+    cycle: state.cycle,
+    innings: state.innings,
+  }
   const ball = simulator(state)
   const saved = await Ball.create(ball)
-  broadcast({ type: 'ball', ...saved.toObject() })
+  broadcast(saved.matchId, {
+    type: 'ball',
+    ...saved.toObject(),
+    createdAt: saved.createdAt.toISOString(),
+  })
   queueCommentary(saved)
+  const inningsEnded =
+    previousPosition.innings !== state.innings ||
+    previousPosition.cycle !== state.cycle
+  if (inningsEnded) {
+    void createInningsSummary({
+      matchId: saved.matchId,
+      cycle: previousPosition.cycle,
+      innings: previousPosition.innings,
+      afterSeq: saved.seq,
+    })
+  }
 
   const overComplete = ball.legal && ball.ball === 6
-  const inningsEnded =
-    state.innings !== ball.innings || state.cycle !== ball.cycle
   if (overComplete || inningsEnded) {
     await scoreOver(ball.matchId, ball.cycle, ball.innings, ball.over)
-    broadcast({
+    broadcast(ball.matchId, {
       type: 'leaderboard',
       leaderboard: await getLeaderboard(ball.matchId),
     })

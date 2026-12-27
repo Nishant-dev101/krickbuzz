@@ -4,6 +4,7 @@ import { apiRequest } from '../api'
 const examples = [
   'Who is the top scorer?',
   'Who has taken the most wickets?',
+  'How many wickets has Starc taken?',
   'How many runs has Gill scored?',
   "What's the current score?",
   'What is the run rate?',
@@ -46,6 +47,11 @@ const AskMatch = () => {
       <p className="mt-1 text-sm text-muted">
         Answers use this match loop&apos;s recorded deliveries.
       </p>
+      {!answer && !error && !loading && (
+        <p className="mt-3 text-sm text-muted">
+          Ask about the score, run rate, or a player&apos;s stats.
+        </p>
+      )}
       <div className="mt-3 flex flex-wrap gap-2">
         {examples.map((example) => (
           <button
@@ -70,7 +76,9 @@ const AskMatch = () => {
         <input
           className="min-w-0 flex-1 border border-line bg-white px-3 py-2.5 text-sm"
           id="match-question"
+          name="question"
           maxLength={200}
+          autoComplete="off"
           value={question}
           onChange={(event) => {
             setQuestion(event.target.value)
@@ -78,7 +86,7 @@ const AskMatch = () => {
             setAnswer('')
           }}
           disabled={loading}
-          placeholder="Ask about this match"
+          placeholder="e.g. Who scored most runs…"
           required
         />
         <button
