@@ -6,9 +6,9 @@ The React client also shows innings summaries, ball commentary and answers based
 
 ## Live demo
 
-- Frontend: `<TODO: add before submitting>`
-- API: `<TODO: add before submitting>`
-- WebSocket: `<TODO: add before submitting>`
+- Frontend: `<https://krickbuzz-frontend.onrender.com>`
+- API: `<https://krickbuzz-thyu.onrender.com>`
+- WebSocket: `<wss://krickbuzz-thyu.onrender.com>`
 
 ## Test logins
 
